@@ -4,7 +4,149 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>口腔守护者 - 意可贴大作战</title>
-    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --primary: #00A8E8;
+            --primary-dark: #0088CC;
+            --primary-light: #33BBFF;
+            --secondary: #2ECC71;
+            --accent: #FF6B35;
+            --danger: #E74C3C;
+            --warning: #F39C12;
+            --dark: #2C3E50;
+            --light: #ECF0F1;
+            --white: #FFFFFF;
+            --shadow-sm: 0 2px 8px rgba(0, 168, 232, 0.15);
+            --shadow-md: 0 4px 20px rgba(0, 168, 232, 0.25);
+            --shadow-lg: 0 8px 40px rgba(0, 168, 232, 0.35);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-full: 50%;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif; background: linear-gradient(135deg, #00A8E8 0%, #0088CC 50%, #006699 100%); color: var(--dark); }
+        .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; transition: opacity 0.3s ease; }
+        .screen.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+        .splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #00A8E8 0%, #0088CC 100%); display: flex; align-items: center; justify-content: center; z-index: 1000; transition: opacity 0.5s ease; }
+        .splash-screen.hidden { opacity: 0; pointer-events: none; }
+        .splash-content { text-align: center; color: var(--white); }
+        .logo-container { margin-bottom: 40px; }
+        .logo-circle { width: 120px; height: 120px; background: var(--white); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: var(--shadow-lg); animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .logo-icon { font-size: 48px; }
+        .logo-icon.large { font-size: 64px; }
+        .brand-name { font-size: 42px; font-weight: 800; letter-spacing: 4px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .brand-slogan { font-size: 18px; opacity: 0.9; margin-top: 8px; }
+        .loading-bar { width: 200px; height: 4px; background: rgba(255,255,255,0.3); border-radius: 2px; margin: 0 auto; overflow: hidden; }
+        .loading-progress { height: 100%; background: var(--white); width: 0%; animation: loading 2s ease-in-out forwards; }
+        @keyframes loading { 0% { width: 0%; } 100% { width: 100%; } }
+        #main-menu { background: linear-gradient(180deg, #00A8E8 0%, #0077B6 100%); }
+        .menu-header { text-align: center; margin-bottom: 30px; }
+        .menu-logo { display: flex; align-items: center; justify-content: center; gap: 12px; }
+        .menu-logo h1 { font-size: 36px; color: var(--white); font-weight: 800; }
+        .menu-logo .logo-icon { font-size: 40px; }
+        .menu-subtitle { color: rgba(255,255,255,0.85); font-size: 16px; margin-top: 8px; }
+        .menu-character { margin: 30px 0; }
+        .character { width: 150px; height: 150px; background: #FFE4C4; border-radius: var(--radius-full); position: relative; box-shadow: var(--shadow-lg); animation: bounce 2s infinite ease-in-out; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .character .face { position: relative; width: 100%; height: 100%; }
+        .eyes { display: flex; justify-content: center; gap: 30px; padding-top: 35px; }
+        .eye { width: 20px; height: 24px; background: var(--dark); border-radius: var(--radius-full); animation: blink 4s infinite; }
+        @keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
+        .mouth { width: 60px; height: 40px; background: #CC3333; border-radius: 0 0 30px 30px; margin: 25px auto 0; position: relative; overflow: hidden; }
+        .tongue { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 30px; height: 25px; background: #FF6699; border-radius: 50% 50% 0 0; }
+        .ulcer { position: absolute; font-size: 12px; animation: ulcerPulse 1.5s infinite; }
+        .ulcer-1 { top: 8px; left: 8px; }
+        .ulcer-2 { bottom: 5px; right: 10px; animation-delay: 0.5s; }
+        @keyframes ulcerPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.1); } }
+        .menu-buttons { display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 280px; }
+        .btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 32px; border: none; border-radius: var(--radius-md); font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: var(--shadow-sm); }
+        .btn-icon { font-size: 20px; }
+        .btn-primary { background: var(--white); color: var(--primary); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-secondary { background: rgba(255,255,255,0.2); color: var(--white); backdrop-filter: blur(10px); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.3); }
+        .btn-accent { background: var(--accent); color: var(--white); }
+        .btn-accent:hover { background: #FF8555; transform: translateY(-3px); }
+        .btn-share { background: var(--secondary); color: var(--white); }
+        .btn-small { padding: 8px 16px; font-size: 14px; background: var(--primary); color: var(--white); border: none; border-radius: var(--radius-sm); cursor: pointer; }
+        .btn-full { width: 100%; }
+        .menu-footer { margin-top: 40px; text-align: center; }
+        .menu-footer p { color: rgba(255,255,255,0.8); font-size: 14px; }
+        #game-screen { background: linear-gradient(180deg, #E8F8FF 0%, #D4EEFF 100%); padding: 0; }
+        .game-header { width: 100%; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.95); box-shadow: var(--shadow-sm); }
+        .score-display, .time-display, .life-display { display: flex; flex-direction: column; align-items: center; }
+        .score-display .label, .time-display .label { font-size: 12px; color: #888; }
+        .score-display .value { font-size: 28px; font-weight: 800; color: var(--primary); }
+        .time-display .value { font-size: 28px; font-weight: 800; color: var(--accent); }
+        .life-display .value { font-size: 24px; font-weight: 700; color: var(--danger); }
+        .game-area { flex: 1; width: 100%; position: relative; overflow: hidden; }
+        .game-footer { width: 100%; padding: 12px 20px; display: flex; justify-content: center; background: rgba(255,255,255,0.9); }
+        .product-badge { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--primary); border-radius: 20px; color: var(--white); font-weight: 600; }
+        .badge-text { font-size: 12px; opacity: 0.9; }
+        .game-bubble { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); cursor: pointer; user-select: none; transition: transform 0.1s ease; box-shadow: var(--shadow-md); }
+        .game-bubble:active { transform: scale(0.95); }
+        .game-bubble.ulcer { background: linear-gradient(135deg, #FF6B6B 0%, #EE5A5A 100%); color: var(--white); font-size: 20px; }
+        .game-bubble.ulcer.type-2 { background: linear-gradient(135deg, #FFD93D 0%, #FFC107 100%); width: 70px !important; height: 70px !important; }
+        .game-bubble.bomb { background: linear-gradient(135deg, #4A4A4A 0%, #2C2C2C 100%); color: var(--white); font-size: 24px; }
+        .game-bubble.bomb::before { content: '💣'; }
+        .game-bubble.reward { background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%); color: var(--white); font-size: 24px; }
+        .game-bubble.reward::before { content: '💊'; }
+        .game-bubble.hit { animation: bubbleHit 0.3s ease forwards; }
+        @keyframes bubbleHit { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); } 100% { transform: scale(0); opacity: 0; } }
+        .combo-display { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; pointer-events: none; }
+        .combo-display.hidden { display: none; }
+        .combo-text { font-size: 48px; font-weight: 900; color: var(--accent); text-shadow: 3px 3px 0 var(--white), -1px -1px 0 var(--white); animation: comboShow 0.5s ease forwards; }
+        @keyframes comboShow { 0% { transform: scale(0.5); opacity: 0; } 50% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+        #result-screen { background: linear-gradient(180deg, #E8F8FF 0%, #D4EEFF 100%); }
+        .result-content { text-align: center; max-width: 320px; }
+        .result-icon { font-size: 80px; margin-bottom: 20px; animation: resultPop 0.5s ease; }
+        @keyframes resultPop { 0% { transform: scale(0); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .result-title { font-size: 32px; color: var(--primary); margin-bottom: 20px; }
+        .result-score { font-size: 16px; color: #666; }
+        .final-score { font-size: 72px; font-weight: 900; color: var(--primary); text-shadow: 2px 2px 0 rgba(0,0,0,0.1); margin: 10px 0 20px; }
+        .result-message { font-size: 16px; color: #666; margin-bottom: 30px; padding: 15px; background: rgba(255,255,255,0.8); border-radius: var(--radius-md); }
+        .result-actions { display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px; }
+        .product-promo { width: 100%; }
+        .promo-card { display: flex; align-items: center; gap: 12px; padding: 15px; background: var(--white); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+        .promo-icon { font-size: 36px; }
+        .promo-text { flex: 1; text-align: left; display: flex; flex-direction: column; }
+        .promo-text strong { color: var(--primary); font-size: 16px; }
+        .promo-text span { font-size: 12px; color: #888; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 500; padding: 20px; backdrop-filter: blur(5px); }
+        .modal.hidden { display: none; }
+        .modal-content { background: var(--white); border-radius: var(--radius-lg); padding: 30px; max-width: 400px; width: 100%; max-height: 80vh; overflow-y: auto; position: relative; animation: modalSlide 0.3s ease; }
+        @keyframes modalSlide { 0% { transform: translateY(20px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+        .modal-close { position: absolute; top: 15px; right: 15px; width: 32px; height: 32px; border: none; background: #f0f0f0; border-radius: var(--radius-full); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #666; }
+        .modal h2 { color: var(--primary); margin-bottom: 20px; text-align: center; }
+        .rule-list { display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; }
+        .rule-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: #f8f9fa; border-radius: var(--radius-sm); }
+        .rule-icon { font-size: 28px; width: 40px; text-align: center; }
+        .rule-text { display: flex; flex-direction: column; text-align: left; }
+        .rule-text strong { font-size: 14px; color: var(--dark); }
+        .rule-text span { font-size: 12px; color: #888; }
+        .rule-tip { padding: 15px; background: #FFF9E6; border-radius: var(--radius-sm); font-size: 14px; color: #996600; text-align: center; }
+        .product-info { text-align: center; }
+        .product-hero { width: 100px; height: 100px; background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+        .product-icon { font-size: 48px; }
+        .product-info h2 { font-size: 28px; color: var(--primary); margin-bottom: 5px; }
+        .product-tagline { color: #888; font-size: 14px; margin-bottom: 20px; }
+        .product-features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 25px; }
+        .feature { display: flex; align-items: center; gap: 8px; padding: 12px; background: #f8f9fa; border-radius: var(--radius-sm); font-size: 13px; }
+        .feature-icon { font-size: 20px; }
+        .product-usage { text-align: left; margin-bottom: 25px; }
+        .product-usage h3 { font-size: 16px; color: var(--dark); margin-bottom: 10px; }
+        .product-usage ol { padding-left: 20px; color: #666; font-size: 13px; line-height: 1.8; }
+        .share-tip { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; align-items: flex-start; justify-content: flex-end; padding: 20px; z-index: 600; }
+        .share-tip.hidden { display: none; }
+        .share-content { background: var(--white); padding: 20px; border-radius: var(--radius-md); text-align: center; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { 0% { transform: translateX(100%); } 100% { transform: translateX(0); } }
+        .share-content p { font-size: 14px; margin-bottom: 15px; color: var(--dark); }
+        .share-content button { padding: 10px 30px; background: var(--primary); color: var(--white); border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; }
+        @media (max-width: 380px) { .brand-name { font-size: 32px; } .menu-logo .logo-icon { font-size: 32px; } .character { width: 120px; height: 120px; } .btn { padding: 14px 24px; font-size: 16px; } .final-score { font-size: 56px; } }
+    </style>
 </head>
 <body>
     <!-- 开屏动画 -->
@@ -32,7 +174,6 @@
             </div>
             <p class="menu-subtitle">口腔守护者 · 快速止痛</p>
         </div>
-        
         <div class="menu-character">
             <div class="character mouth-open">
                 <div class="face">
@@ -48,7 +189,6 @@
                 </div>
             </div>
         </div>
-
         <div class="menu-buttons">
             <button class="btn btn-primary" onclick="Game.start()">
                 <span class="btn-icon">🎮</span>
@@ -63,7 +203,6 @@
                 了解产品
             </button>
         </div>
-
         <div class="menu-footer">
             <p>用手指点击溃疡泡泡，让口腔恢复健康！</p>
         </div>
@@ -85,19 +224,13 @@
                 <span class="value" id="lives">3</span>
             </div>
         </div>
-
-        <div class="game-area" id="game-area">
-            <!-- 游戏泡泡将在这里生成 -->
-        </div>
-
+        <div class="game-area" id="game-area"></div>
         <div class="game-footer">
             <div class="product-badge">
                 <span>💊 意可贴</span>
                 <span class="badge-text">快速止痛</span>
             </div>
         </div>
-
-        <!-- 连击提示 -->
         <div class="combo-display hidden" id="combo-display">
             <span class="combo-text">COMBO x<span id="combo-count">2</span>!</span>
         </div>
@@ -110,11 +243,7 @@
             <h2 class="result-title" id="result-title">游戏结束</h2>
             <p class="result-score">最终得分</p>
             <div class="final-score" id="final-score">0</div>
-            
-            <div class="result-message" id="result-message">
-                口腔健康很重要，意可贴守护您！
-            </div>
-
+            <div class="result-message" id="result-message">口腔健康很重要，意可贴守护您！</div>
             <div class="result-actions">
                 <button class="btn btn-primary" onclick="Game.start()">
                     <span>🔄</span> 再来一局
@@ -123,7 +252,6 @@
                     <span>📤</span> 分享给朋友
                 </button>
             </div>
-
             <div class="product-promo">
                 <div class="promo-card">
                     <span class="promo-icon">💊</span>
@@ -167,14 +295,12 @@
                 <div class="rule-item">
                     <span class="rule-icon">💊</span>
                     <div class="rule-text">
-                        <strong>意可贴奖励</span>
+                        <strong>意可贴奖励</strong>
                         <span>碰到获得额外加分</span>
                     </div>
                 </div>
             </div>
-            <div class="rule-tip">
-                💡 <strong>小贴士：</strong>连击消除泡泡可获得额外加分！
-            </div>
+            <div class="rule-tip">💡 <strong>小贴士：</strong>连击消除泡泡可获得额外加分！</div>
         </div>
     </div>
 
@@ -188,26 +314,12 @@
                 </div>
                 <h2>意可贴</h2>
                 <p class="product-tagline">口腔溃疡快速止痛贴</p>
-                
                 <div class="product-features">
-                    <div class="feature">
-                        <span class="feature-icon">⚡</span>
-                        <span>快速止痛</span>
-                    </div>
-                    <div class="feature">
-                        <span class="feature-icon">🛡️</span>
-                        <span>隔离刺激</span>
-                    </div>
-                    <div class="feature">
-                        <span class="feature-icon">🌿</span>
-                        <span>促进愈合</span>
-                    </div>
-                    <div class="feature">
-                        <span class="feature-icon">💧</span>
-                        <span>持久粘附</span>
-                    </div>
+                    <div class="feature"><span class="feature-icon">⚡</span><span>快速止痛</span></div>
+                    <div class="feature"><span class="feature-icon">🛡️</span><span>隔离刺激</span></div>
+                    <div class="feature"><span class="feature-icon">🌿</span><span>促进愈合</span></div>
+                    <div class="feature"><span class="feature-icon">💧</span><span>持久粘附</span></div>
                 </div>
-
                 <div class="product-usage">
                     <h3>使用方法</h3>
                     <ol>
@@ -217,10 +329,7 @@
                         <li>待自然溶解或脱落</li>
                     </ol>
                 </div>
-
-                <button class="btn btn-primary btn-full" onclick="UI.closeModal('product-modal'); Game.start();">
-                    开始游戏体验
-                </button>
+                <button class="btn btn-primary btn-full" onclick="UI.closeModal('product-modal'); Game.start();">开始游戏体验</button>
             </div>
         </div>
     </div>
@@ -228,19 +337,209 @@
     <!-- 分享提示 -->
     <div id="share-tip" class="share-tip hidden">
         <div class="share-content">
-            <p>请点击右上角「···」分享到朋友圈</p>
+            <p>请点击右上角「···」分享到飞书</p>
             <button onclick="UI.closeShareTip()">知道了</button>
         </div>
     </div>
 
-    <script src="js/config.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/game.js"></script>
     <script>
-        // 页面加载完成后初始化
-        window.addEventListener('load', function() {
-            UI.init();
-        });
+    // 游戏配置
+    const Config = {
+        game: {
+            duration: 60,
+            initialLives: 3,
+            spawnInterval: 800,
+            bubbleMinSize: 50,
+            bubbleMaxSize: 70,
+        },
+        bubbleTypes: {
+            ulcer: { type: 'ulcer', score: 10, weight: 50, color: '#FF6B6B', hp: 1 },
+            ulcerType2: { type: 'ulcerType2', score: 20, weight: 20, color: '#FFD93D', hp: 2 },
+            bomb: { type: 'bomb', score: 0, weight: 15, color: '#4A4A4A', hp: 1, damage: 1 },
+            reward: { type: 'reward', score: 50, weight: 15, color: '#00A8E8', hp: 1 }
+        },
+        animation: {
+            bubbleLifeTime: 3000,
+            bubbleFadeTime: 500,
+            comboShowTime: 500,
+            comboThreshold: 3
+        },
+        brand: { name: '意可贴', slogan: '口腔守护者 · 快速止痛' }
+    };
+
+    // UI管理类
+    class UI {
+        static screens = ['splash-screen', 'main-menu', 'game-screen', 'result-screen'];
+        
+        static init() {
+            setTimeout(() => this.hideSplash(), 2500);
+        }
+        
+        static hideSplash() {
+            const splash = document.getElementById('splash-screen');
+            splash.classList.add('hidden');
+            setTimeout(() => this.showScreen('main-menu'), 500);
+        }
+        
+        static showScreen(screenId) {
+            this.screens.forEach(id => {
+                const screen = document.getElementById(id);
+                if (screen) screen.classList.add('hidden');
+            });
+            const target = document.getElementById(screenId);
+            if (target) target.classList.remove('hidden');
+        }
+        
+        static updateScore(score) { document.getElementById('score').textContent = score; }
+        static updateTimer(time) { document.getElementById('timer').textContent = time; }
+        static updateLives(lives) { document.getElementById('lives').textContent = lives; }
+        
+        static showCombo(count) {
+            if (count < Config.animation.comboThreshold) return;
+            const comboDisplay = document.getElementById('combo-display');
+            const comboCount = document.getElementById('combo-count');
+            comboCount.textContent = count;
+            comboDisplay.classList.remove('hidden');
+            setTimeout(() => comboDisplay.classList.add('hidden'), Config.animation.comboShowTime);
+        }
+        
+        static showResult(score, isWin) {
+            const resultIcon = document.getElementById('result-icon');
+            const resultTitle = document.getElementById('result-title');
+            const finalScore = document.getElementById('final-score');
+            const resultMessage = document.getElementById('result-message');
+            finalScore.textContent = score;
+            if (isWin) {
+                resultIcon.textContent = '🎉';
+                resultTitle.textContent = '太棒了！';
+                resultMessage.textContent = '您的口腔健康知识满分！意可贴守护您的口腔健康！';
+            } else {
+                resultIcon.textContent = '💪';
+                resultTitle.textContent = '继续加油！';
+                resultMessage.textContent = '口腔健康很重要，意可贴帮您快速止痛！';
+            }
+            this.showScreen('result-screen');
+        }
+        
+        static showRule() { document.getElementById('rule-modal').classList.remove('hidden'); }
+        static showProduct() { document.getElementById('product-modal').classList.remove('hidden'); }
+        static closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
+        static shareResult() { document.getElementById('share-tip').classList.remove('hidden'); }
+        static closeShareTip() { document.getElementById('share-tip').classList.add('hidden'); }
+    }
+
+    // 游戏核心类
+    class GameClass {
+        constructor() {
+            this.score = 0;
+            this.lives = Config.game.initialLives;
+            this.timeLeft = Config.game.duration;
+            this.isPlaying = false;
+            this.combo = 0;
+            this.lastHitTime = 0;
+            this.bubbles = [];
+            this.gameArea = null;
+            this.spawnTimer = null;
+            this.gameTimer = null;
+        }
+        
+        start() {
+            this.score = 0;
+            this.lives = Config.game.initialLives;
+            this.timeLeft = Config.game.duration;
+            this.combo = 0;
+            this.isPlaying = true;
+            this.gameArea = document.getElementById('game-area');
+            this.gameArea.innerHTML = '';
+            UI.updateScore(0);
+            UI.updateLives(this.lives);
+            UI.updateTimer(this.timeLeft);
+            UI.showScreen('game-screen');
+            this.startSpawning();
+            this.startTimer();
+        }
+        
+        startSpawning() {
+            this.spawnBubble();
+            this.spawnTimer = setInterval(() => {
+                if (this.isPlaying) this.spawnBubble();
+            }, Config.game.spawnInterval);
+        }
+        
+        spawnBubble() {
+            if (!this.isPlaying || this.bubbles.length > 15) return;
+            const bubble = document.createElement('div');
+            bubble.className = 'game-bubble';
+            const type = this.getRandomBubbleType();
+            const size = Config.game.bubbleMinSize + Math.random() * (Config.game.bubbleMaxSize - Config.game.bubbleMinSize);
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            const areaRect = this.gameArea.getBoundingClientRect();
+            bubble.style.left = Math.random() * (areaRect.width - size) + 'px';
+            bubble.style.top = Math.random() * (areaRect.height - size) + 'px';
+            if (type.type === 'ulcer') { bubble.classList.add('ulcer'); bubble.textContent = '🔴'; }
+            else if (type.type === 'ulcerType2') { bubble.classList.add('ulcer', 'type-2'); bubble.textContent = '🟡'; bubble.dataset.hp = 2; }
+            else if (type.type === 'bomb') { bubble.classList.add('bomb'); bubble.dataset.type = 'bomb'; }
+            else if (type.type === 'reward') { bubble.classList.add('reward'); bubble.dataset.type = 'reward'; }
+            bubble.addEventListener('click', (e) => this.handleBubbleClick(e, bubble, type));
+            setTimeout(() => { if (bubble.parentNode && !bubble.classList.contains('hit')) bubble.remove(); }, Config.animation.bubbleLifeTime);
+            this.gameArea.appendChild(bubble);
+            this.bubbles.push(bubble);
+        }
+        
+        getRandomBubbleType() {
+            const types = Object.values(Config.bubbleTypes);
+            const totalWeight = types.reduce((sum, t) => sum + t.weight, 0);
+            let random = Math.random() * totalWeight;
+            for (const type of types) { random -= type.weight; if (random <= 0) return type; }
+            return types[0];
+        }
+        
+        handleBubbleClick(event, bubble, type) {
+            if (!this.isPlaying || bubble.classList.contains('hit')) return;
+            const now = Date.now();
+            if (now - this.lastHitTime < 500) { this.combo++; UI.showCombo(this.combo); }
+            else { this.combo = 1; }
+            this.lastHitTime = now;
+            if (type.type === 'bomb') {
+                this.lives--;
+                UI.updateLives(this.lives);
+                bubble.classList.add('hit');
+                if (this.lives <= 0) this.gameOver();
+            } else if (type.type === 'reward') {
+                const comboBonus = Math.max(1, this.combo - 1);
+                this.score += type.score * comboBonus;
+                UI.updateScore(this.score);
+                bubble.classList.add('hit');
+                bubble.remove();
+            } else {
+                if (bubble.dataset.hp) { bubble.dataset.hp--; if (bubble.dataset.hp > 0) { bubble.style.transform = 'scale(0.9)'; setTimeout(() => bubble.style.transform = '', 100); return; } }
+                const comboBonus = Math.max(1, this.combo - 1);
+                this.score += type.score * comboBonus;
+                UI.updateScore(this.score);
+                bubble.classList.add('hit');
+                setTimeout(() => bubble.remove(), Config.animation.bubbleFadeTime);
+            }
+        }
+        
+        startTimer() {
+            this.gameTimer = setInterval(() => {
+                this.timeLeft--;
+                UI.updateTimer(this.timeLeft);
+                if (this.timeLeft <= 0) this.gameOver();
+            }, 1000);
+        }
+        
+        gameOver() {
+            this.isPlaying = false;
+            if (this.spawnTimer) { clearInterval(this.spawnTimer); this.spawnTimer = null; }
+            if (this.gameTimer) { clearInterval(this.gameTimer); this.gameTimer = null; }
+            setTimeout(() => UI.showResult(this.score, this.score >= 500), 500);
+        }
+    }
+
+    const Game = new GameClass();
+    window.addEventListener('load', () => UI.init());
     </script>
 </body>
 </html>
