@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>口腔守护者 - 意可贴大作战</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 开屏动画 -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-content">
+            <div class="logo-container">
+                <div class="logo-circle">
+                    <span class="logo-icon">💊</span>
+                </div>
+                <h1 class="brand-name">意可贴</h1>
+                <p class="brand-slogan">口腔守护者</p>
+            </div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主菜单 -->
+    <div id="main-menu" class="screen hidden">
+        <div class="menu-header">
+            <div class="menu-logo">
+                <span class="logo-icon large">💊</span>
+                <h1>意可贴</h1>
+            </div>
+            <p class="menu-subtitle">口腔守护者 · 快速止痛</p>
+        </div>
+        
+        <div class="menu-character">
+            <div class="character mouth-open">
+                <div class="face">
+                    <div class="eyes">
+                        <div class="eye left"></div>
+                        <div class="eye right"></div>
+                    </div>
+                    <div class="mouth">
+                        <div class="tongue"></div>
+                        <div class="ulcer ulcer-1">🔴</div>
+                        <div class="ulcer ulcer-2">🔴</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-buttons">
+            <button class="btn btn-primary" onclick="Game.start()">
+                <span class="btn-icon">🎮</span>
+                开始游戏
+            </button>
+            <button class="btn btn-secondary" onclick="UI.showRule()">
+                <span class="btn-icon">📖</span>
+                游戏规则
+            </button>
+            <button class="btn btn-accent" onclick="UI.showProduct()">
+                <span class="btn-icon">💡</span>
+                了解产品
+            </button>
+        </div>
+
+        <div class="menu-footer">
+            <p>用手指点击溃疡泡泡，让口腔恢复健康！</p>
+        </div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="game-screen" class="screen hidden">
+        <div class="game-header">
+            <div class="score-display">
+                <span class="label">得分</span>
+                <span class="value" id="score">0</span>
+            </div>
+            <div class="time-display">
+                <span class="label">时间</span>
+                <span class="value" id="timer">60</span>
+            </div>
+            <div class="life-display">
+                <span class="heart">❤️</span>
+                <span class="value" id="lives">3</span>
+            </div>
+        </div>
+
+        <div class="game-area" id="game-area">
+            <!-- 游戏泡泡将在这里生成 -->
+        </div>
+
+        <div class="game-footer">
+            <div class="product-badge">
+                <span>💊 意可贴</span>
+                <span class="badge-text">快速止痛</span>
+            </div>
+        </div>
+
+        <!-- 连击提示 -->
+        <div class="combo-display hidden" id="combo-display">
+            <span class="combo-text">COMBO x<span id="combo-count">2</span>!</span>
+        </div>
+    </div>
+
+    <!-- 结果界面 -->
+    <div id="result-screen" class="screen hidden">
+        <div class="result-content">
+            <div class="result-icon" id="result-icon">🎉</div>
+            <h2 class="result-title" id="result-title">游戏结束</h2>
+            <p class="result-score">最终得分</p>
+            <div class="final-score" id="final-score">0</div>
+            
+            <div class="result-message" id="result-message">
+                口腔健康很重要，意可贴守护您！
+            </div>
+
+            <div class="result-actions">
+                <button class="btn btn-primary" onclick="Game.start()">
+                    <span>🔄</span> 再来一局
+                </button>
+                <button class="btn btn-share" onclick="UI.shareResult()">
+                    <span>📤</span> 分享给朋友
+                </button>
+            </div>
+
+            <div class="product-promo">
+                <div class="promo-card">
+                    <span class="promo-icon">💊</span>
+                    <div class="promo-text">
+                        <strong>意可贴</strong>
+                        <span>口腔溃疡快速止痛</span>
+                    </div>
+                    <button class="btn-small" onclick="UI.showProduct()">了解更多</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 规则弹窗 -->
+    <div id="rule-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close" onclick="UI.closeModal('rule-modal')">×</button>
+            <h2>🎮 游戏规则</h2>
+            <div class="rule-list">
+                <div class="rule-item">
+                    <span class="rule-icon">🔴</span>
+                    <div class="rule-text">
+                        <strong>红色溃疡泡泡</strong>
+                        <span>普通溃疡，点击消除</span>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">🟡</span>
+                    <div class="rule-text">
+                        <strong>黄色水泡</strong>
+                        <span>需要连续点击2次</span>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">💣</span>
+                    <div class="rule-text">
+                        <strong>炸弹</strong>
+                        <span>避免点击，会扣生命值！</span>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <span class="rule-icon">💊</span>
+                    <div class="rule-text">
+                        <strong>意可贴奖励</span>
+                        <span>碰到获得额外加分</span>
+                    </div>
+                </div>
+            </div>
+            <div class="rule-tip">
+                💡 <strong>小贴士：</strong>连击消除泡泡可获得额外加分！
+            </div>
+        </div>
+    </div>
+
+    <!-- 产品介绍弹窗 -->
+    <div id="product-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="modal-close" onclick="UI.closeModal('product-modal')">×</button>
+            <div class="product-info">
+                <div class="product-hero">
+                    <span class="product-icon">💊</span>
+                </div>
+                <h2>意可贴</h2>
+                <p class="product-tagline">口腔溃疡快速止痛贴</p>
+                
+                <div class="product-features">
+                    <div class="feature">
+                        <span class="feature-icon">⚡</span>
+                        <span>快速止痛</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">🛡️</span>
+                        <span>隔离刺激</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">🌿</span>
+                        <span>促进愈合</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">💧</span>
+                        <span>持久粘附</span>
+                    </div>
+                </div>
+
+                <div class="product-usage">
+                    <h3>使用方法</h3>
+                    <ol>
+                        <li>清洁口腔后，取出意可贴</li>
+                        <li>将白色面贴于溃疡处</li>
+                        <li>轻压10秒使其粘附</li>
+                        <li>待自然溶解或脱落</li>
+                    </ol>
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="UI.closeModal('product-modal'); Game.start();">
+                    开始游戏体验
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分享提示 -->
+    <div id="share-tip" class="share-tip hidden">
+        <div class="share-content">
+            <p>请点击右上角「···」分享到朋友圈</p>
+            <button onclick="UI.closeShareTip()">知道了</button>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+    <script>
+        // 页面加载完成后初始化
+        window.addEventListener('load', function() {
+            UI.init();
+        });
+    </script>
+</body>
+</html>
